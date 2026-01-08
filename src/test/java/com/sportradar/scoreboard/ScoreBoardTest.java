@@ -95,5 +95,38 @@ class ScoreBoardTest {
         assertThatThrownBy(() -> scoreBoard.finishGame(null, "Canada"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void shouldUpdateScoreForExistingGame() {
+        // Given
+        scoreBoard.startGame("Mexico", "Canada");
+
+        // When
+        scoreBoard.updateScore("Mexico", "Canada", 0, 5);
+
+        // Then
+        Match match = scoreBoard.getSummary().get(0);
+        assertThat(match.getHomeScore()).isEqualTo(0);
+        assertThat(match.getAwayScore()).isEqualTo(5);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingNonExistentGame() {
+        // Then
+        assertThatThrownBy(() -> scoreBoard.updateScore("Mexico", "Canada", 1, 2))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Game not found");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingScoreWithNegativeValues() {
+        // Given
+        scoreBoard.startGame("Mexico", "Canada");
+
+        // Then
+        assertThatThrownBy(() -> scoreBoard.updateScore("Mexico", "Canada", -1, 2))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Score cannot be negative");
+    }
 }
 
