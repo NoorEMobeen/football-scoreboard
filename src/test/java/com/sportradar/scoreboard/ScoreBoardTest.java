@@ -128,5 +128,55 @@ class ScoreBoardTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Score cannot be negative");
     }
+
+    @Test
+    void shouldReturnEmptySummaryWhenNoGames() {
+        // Then
+        assertThat(scoreBoard.getSummary()).isEmpty();
+    }
+
+    @Test
+    void shouldReturnSummaryOrderedByTotalScoreDescending() throws InterruptedException {
+        // Given - Create matches in specific order
+        scoreBoard.startGame("Mexico", "Canada");
+        Thread.sleep(10); // Small delay to ensure different timestamps
+        scoreBoard.startGame("Spain", "Brazil");
+        Thread.sleep(10);
+        scoreBoard.startGame("Germany", "France");
+
+        // When - Update scores
+        scoreBoard.updateScore("Mexico", "Canada", 0, 5);      // Total: 5
+        scoreBoard.updateScore("Spain", "Brazil", 10, 2);      // Total: 12
+        scoreBoard.updateScore("Germany", "France", 2, 2);     // Total: 4
+
+        // Then - Should be ordered by total score descending
+        List<Match> summary = scoreBoard.getSummary();
+        assertThat(summary).hasSize(3);
+        assertThat(summary.get(0).getTotalScore()).isEqualTo(12); // Spain - Brazil
+        assertThat(summary.get(1).getTotalScore()).isEqualTo(5);  // Mexico - Canada
+        assertThat(summary.get(2).getTotalScore()).isEqualTo(4);  // Germany - France
+    }
+
+    @Test
+    void shouldOrderGamesWithSameTotalScoreByMostRecentFirst() throws InterruptedException {
+        // Given - Create matches with same total score
+        scoreBoard.startGame("Uruguay", "Italy");
+        Thread.sleep(10);
+        scoreBoard.startGame("Spain", "Brazil");
+        Thread.sleep(10);
+        scoreBoard.startGame("Germany", "France");
+
+        // When - Update to same total scores
+        scoreBoard.updateScore("Uruguay", "Italy", 6, 6);      // Total: 12, most recent
+        scoreBoard.updateScore("Spain", "Brazil", 10, 2);      // Total: 12, middle
+        scoreBoard.updateScore("Germany", "France", 2, 2);     // Total: 4
+
+        // Then - Games with same total (12) should be ordered by most recent first
+        List<Match> summary = scoreBoard.getSummary();
+        assertThat(summary).hasSize(3);
+        assertThat(summary.get(0).getHomeTeam()).isEqualTo("Uruguay"); // Most recent with total 12
+        assertThat(summary.get(1).getHomeTeam()).isEqualTo("Spain");   // Second most recent with total 12
+        assertThat(summary.get(2).getHomeTeam()).isEqualTo("Germany"); // Total 4
+    }
 }
 
