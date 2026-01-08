@@ -25,6 +25,18 @@ public class ScoreBoard {
         activeMatches.put(matchKey, match);
     }
 
+    public void finishGame(String homeTeam, String awayTeam) {
+        validateTeamName(homeTeam, "Home team");
+        validateTeamName(awayTeam, "Away team");
+
+        String matchKey = createMatchKey(homeTeam, awayTeam);
+        if (!activeMatches.containsKey(matchKey)) {
+            throw new IllegalStateException("Game not found: " + homeTeam + " vs " + awayTeam);
+        }
+
+        activeMatches.remove(matchKey);
+    }
+
     public List<Match> getSummary() {
         return new ArrayList<>(activeMatches.values());
     }
