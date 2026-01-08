@@ -3,6 +3,11 @@ package com.sportradar.scoreboard;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/**
+ * Represents a football match between two teams with scores.
+ * Each match has a home team, away team, and their respective scores.
+ * Matches are created with initial scores of 0-0 and track creation time for ordering.
+ */
 public class Match {
     private final String homeTeam;
     private final String awayTeam;
