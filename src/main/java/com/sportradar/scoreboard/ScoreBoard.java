@@ -1,9 +1,11 @@
 package com.sportradar.scoreboard;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class ScoreBoard {
     private final Map<String, Match> activeMatches;
@@ -54,7 +56,10 @@ public class ScoreBoard {
     }
 
     public List<Match> getSummary() {
-        return new ArrayList<>(activeMatches.values());
+        return activeMatches.values().stream()
+                .sorted(Comparator.comparing(Match::getTotalScore).reversed()
+                        .thenComparing(Comparator.comparing(Match::getCreatedAt).reversed()))
+                .collect(Collectors.toList());
     }
 
     private void validateTeamName(String teamName, String fieldName) {
