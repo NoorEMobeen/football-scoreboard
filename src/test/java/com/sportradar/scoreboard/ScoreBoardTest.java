@@ -67,5 +67,33 @@ class ScoreBoardTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("Game already exists");
     }
+
+    @Test
+    void shouldFinishGameAndRemoveFromScoreboard() {
+        // Given
+        scoreBoard.startGame("Mexico", "Canada");
+        assertThat(scoreBoard.getSummary()).hasSize(1);
+
+        // When
+        scoreBoard.finishGame("Mexico", "Canada");
+
+        // Then
+        assertThat(scoreBoard.getSummary()).isEmpty();
+    }
+
+    @Test
+    void shouldThrowExceptionWhenFinishingNonExistentGame() {
+        // Then
+        assertThatThrownBy(() -> scoreBoard.finishGame("Mexico", "Canada"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Game not found");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenFinishingGameWithNullTeams() {
+        // Then
+        assertThatThrownBy(() -> scoreBoard.finishGame(null, "Canada"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
 
