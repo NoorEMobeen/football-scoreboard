@@ -37,6 +37,22 @@ public class ScoreBoard {
         activeMatches.remove(matchKey);
     }
 
+    public void updateScore(String homeTeam, String awayTeam, int homeScore, int awayScore) {
+        validateTeamName(homeTeam, "Home team");
+        validateTeamName(awayTeam, "Away team");
+        validateScore(homeScore, "Home score");
+        validateScore(awayScore, "Away score");
+
+        String matchKey = createMatchKey(homeTeam, awayTeam);
+        Match match = activeMatches.get(matchKey);
+        if (match == null) {
+            throw new IllegalStateException("Game not found: " + homeTeam + " vs " + awayTeam);
+        }
+
+        match.setHomeScore(homeScore);
+        match.setAwayScore(awayScore);
+    }
+
     public List<Match> getSummary() {
         return new ArrayList<>(activeMatches.values());
     }
@@ -44,6 +60,12 @@ public class ScoreBoard {
     private void validateTeamName(String teamName, String fieldName) {
         if (teamName == null || teamName.trim().isEmpty()) {
             throw new IllegalArgumentException(fieldName + " name cannot be null or empty");
+        }
+    }
+
+    private void validateScore(int score, String fieldName) {
+        if (score < 0) {
+            throw new IllegalArgumentException(fieldName + " cannot be negative");
         }
     }
 
