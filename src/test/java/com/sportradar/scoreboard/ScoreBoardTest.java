@@ -40,7 +40,7 @@ class ScoreBoardTest {
         // Then
         assertThatThrownBy(() -> scoreBoard.startGame(null, "Canada"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Team name cannot be null or empty");
+                .hasMessageContaining("Home team name cannot be null or empty");
     }
 
     @Test
@@ -48,7 +48,7 @@ class ScoreBoardTest {
         // Then
         assertThatThrownBy(() -> scoreBoard.startGame("Mexico", null))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Team name cannot be null or empty");
+                .hasMessageContaining("Away team name cannot be null or empty");
     }
 
     @Test
@@ -56,7 +56,7 @@ class ScoreBoardTest {
         // Then
         assertThatThrownBy(() -> scoreBoard.startGame("", "Canada"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Team name cannot be null or empty");
+                .hasMessageContaining("Home team name cannot be null or empty");
     }
 
     @Test
@@ -128,7 +128,7 @@ class ScoreBoardTest {
         // Then
         assertThatThrownBy(() -> scoreBoard.updateScore("Mexico", "Canada", -1, 2))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Score cannot be negative");
+                .hasMessageContaining("Home score cannot be negative");
     }
 
     @Test
@@ -169,15 +169,15 @@ class ScoreBoardTest {
         scoreBoard.startGame("Germany", "France");
 
         // When - Update to same total scores
-        scoreBoard.updateScore("Uruguay", "Italy", 6, 6);      // Total: 12, most recent
-        scoreBoard.updateScore("Spain", "Brazil", 10, 2);      // Total: 12, middle
+        scoreBoard.updateScore("Uruguay", "Italy", 6, 6);      // Total: 12, oldest
+        scoreBoard.updateScore("Spain", "Brazil", 10, 2);      // Total: 12, most recent
         scoreBoard.updateScore("Germany", "France", 2, 2);     // Total: 4
 
         // Then - Games with same total (12) should be ordered by most recent first
         List<Match> summary = scoreBoard.getSummary();
         assertThat(summary).hasSize(3);
-        assertThat(summary.get(0).getHomeTeam()).isEqualTo("Uruguay"); // Most recent with total 12
-        assertThat(summary.get(1).getHomeTeam()).isEqualTo("Spain");   // Second most recent with total 12
+        assertThat(summary.get(0).getHomeTeam()).isEqualTo("Spain");   // Most recent with total 12
+        assertThat(summary.get(1).getHomeTeam()).isEqualTo("Uruguay"); // Second most recent with total 12
         assertThat(summary.get(2).getHomeTeam()).isEqualTo("Germany"); // Total 4
     }
 }
